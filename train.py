@@ -627,3 +627,23 @@ print(f"total_tokens_M:   {total_tokens / 1e6:.1f}")
 print(f"num_steps:        {step}")
 print(f"num_params_M:     {num_params / 1e6:.1f}")
 print(f"depth:            {DEPTH}")
+
+# --- Structured Output Protocol (Issue #64: Prompt Injection Mitigation) ---
+# Write results to JSON with fixed schema for agent consumption
+# This prevents indirect prompt injection via free-form stdout
+import json
+results = {
+    "val_bpb": float(f"{val_bpb:.6f}"),
+    "training_seconds": round(total_training_time, 1),
+    "total_seconds": round(t_end - t_start, 1),
+    "peak_vram_mb": round(peak_vram_mb, 1),
+    "mfu_percent": round(steady_state_mfu, 2),
+    "total_tokens_M": round(total_tokens / 1e6, 1),
+    "num_steps": int(step),
+    "num_params_M": round(num_params / 1e6, 1),
+    "depth": int(DEPTH),
+    "status": "success" if step > 0 else "failed"
+}
+with open("results.json", "w") as f:
+    json.dump(results, f, indent=2)
+print(f"results.json:     written (structured output)")
